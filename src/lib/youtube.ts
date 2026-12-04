@@ -1,6 +1,5 @@
 import site from '../data/site.json';
 
-const videoLimit = 3;
 const entities: Record<string, string> = {
   amp: '&',
   lt: '<',
@@ -43,7 +42,6 @@ async function fetchRecommendations(): Promise<RecommendationVideo[]> {
 
     for (const { id, title } of entries.sort((a, b) => b.published - a.published)) {
       if (!videos.has(id)) videos.set(id, { id, title });
-      if (videos.size === videoLimit) return [...videos.values()];
     }
   } catch (error) {
     console.warn('No se pudo consultar el RSS de YouTube. Se mostrarán los videos de respaldo.', error);
@@ -51,7 +49,6 @@ async function fetchRecommendations(): Promise<RecommendationVideo[]> {
 
   for (const video of site.testimonials) {
     if (!videos.has(video.id)) videos.set(video.id, video);
-    if (videos.size === videoLimit) break;
   }
 
   return [...videos.values()];

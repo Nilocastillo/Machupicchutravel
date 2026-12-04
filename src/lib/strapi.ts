@@ -1,4 +1,5 @@
-import { defaultLocale, localizedLocales, locales, tourPath, type Locale } from './site';
+import site from '../data/site.json';
+import { blogPath, defaultLocale, localizedLocales, locales, pagePath, tourPath, type Locale, type TourCategory } from './site';
 
 const strapiUrl = import.meta.env.STRAPI_URL || 'http://127.0.0.1:1337';
 const token = import.meta.env.STRAPI_READ_TOKEN;
@@ -18,6 +19,12 @@ interface Media {
   formats?: Record<string, Pick<Media, 'url' | 'width' | 'height'>> | null;
 }
 
+interface Seo {
+  metaTitulo?: string | null;
+  metaDescripcion?: string | null;
+  metaImagen?: Media | null;
+}
+
 export interface Block {
   type: string;
   text?: string;
@@ -31,6 +38,9 @@ export interface Block {
   level?: number;
   format?: string;
   image?: Media;
+  tableRows?: string[][];
+  youtubeId?: string;
+  youtubeTitle?: string;
 }
 
 interface Section {
@@ -47,19 +57,32 @@ export interface Tour {
   titulo: string;
   tituloCorto?: string | null;
   slug: string;
+  categoriaTour?: Pick<TourCategory, 'documentId'>[] | null;
   imagen?: Media | null;
   descripcion?: Block[] | null;
   resumen?: Section[];
   itinerario?: Section[];
+  informacionAdicional?: Block[] | null;
   incluye?: Block[] | null;
   noIncluye?: Block[] | null;
-  seo?: { metaTitulo?: string | null; metaDescripcion?: string | null; metaImagen?: Media | null } | null;
+  seo?: Seo | null;
   precios?: {
     tarifario?: {
       categorias?: { id: number; estrellas?: string | null; hoteles?: Block[] | null; precioSimple?: Price; precioDoble?: Price; precioTriple?: Price }[];
       trenes?: { id: number; tren: Block[]; costo: Price }[];
     } | null;
   } | null;
+}
+
+export interface Page {
+  documentId: string;
+  locale: Locale;
+  titulo: string;
+  slug: string;
+  publishedAt: string;
+  imagenDestacada?: Media | null;
+  contenido?: Block[] | null;
+  seo?: Seo | null;
 }
 
 export interface TourInformation {
@@ -79,36 +102,45 @@ async function readStrapi<T>(endpoint: string, locale: Locale, query: Record<str
   return response.json() as Promise<{ data: T; meta?: { pagination?: { pageCount: number } } }>;
 }
 
+async function readCollection<T>(endpoint: string, locale: Locale, fields: Record<string, string>) {
+  const entries: T[] = [];
+  let pageCount = 1;
+  for (let page = 1; page <= pageCount; page++) {
+    const result = await readStrapi<T[]>(endpoint, locale, {
+      'pagination[pageSize]': '50',
+      'pagination[page]': String(page),
+      'sort[0]': 'titulo:asc',
+      'sort[1]': 'documentId:asc',
+      ...fields,
+    });
+    entries.push(...result.data);
+    pageCount = result.meta?.pagination?.pageCount ?? 1;
+  }
+  return entries;
+}
+
 const tourFields = {
+  'populate[categoriaTour][fields][0]': 'documentId',
   'populate[imagen]': 'true',
   'populate[resumen]': 'true',
   'populate[itinerario]': 'true',
   'populate[seo][populate][metaImagen]': 'true',
   'populate[precios][populate][tarifario][populate][categorias]': 'true',
   'populate[precios][populate][tarifario][populate][trenes]': 'true',
-  'pagination[pageSize]': '50',
-  'sort[0]': 'titulo:asc',
-  'sort[1]': 'documentId:asc',
 };
 
 const catalog = new Map<Locale, ReturnType<typeof fetchTours>>();
 const information = new Map<Locale, Promise<TourInformation | null>>();
+type PageCollection = 'paginas' | 'blogs';
+const pages = new Map<`${PageCollection}:${Locale}`, Promise<Page[]>>();
+const tourCategories = new Map<Locale, Promise<TourCategory[]>>();
 
 async function fetchTours(locale: Locale) {
   if (onWorkersBuild && localStrapi) {
     throw new Error('Workers Builds no puede acceder a Strapi en localhost. Ejecuta bun run deploy en tu máquina con Strapi encendido.');
   }
   try {
-    const tours: Tour[] = [];
-    let pageCount = 1;
-    for (let page = 1; page <= pageCount; page++) {
-      const result = await readStrapi<Tour[]>('tours', locale, {
-        ...tourFields,
-        'pagination[page]': String(page),
-      });
-      tours.push(...result.data);
-      pageCount = result.meta?.pagination?.pageCount ?? 1;
-    }
+    const tours = await readCollection<Tour>('tours', locale, tourFields);
     return { tours, unavailable: false };
   } catch (error) {
     if (import.meta.env.STRAPI_REQUIRED === '1' || onWorkersBuild) {
@@ -125,6 +157,64 @@ export function getTours(locale: Locale) {
   const result = fetchTours(locale);
   if (import.meta.env.PROD) catalog.set(locale, result);
   return result;
+}
+
+export function getTourCategories(locale: Locale) {
+  const cached = tourCategories.get(locale);
+  if (cached) return cached;
+
+  const result = readCollection<TourCategory>('categorias-tour', locale, {
+    'sort[0]': 'orden:asc',
+    'sort[1]': 'nombre:asc',
+    'sort[2]': 'documentId:asc',
+  }).catch((error) => {
+    const message = `No se pudieron cargar las categorías de tours de Strapi (${locale}).`;
+    if (import.meta.env.STRAPI_REQUIRED === '1' || onWorkersBuild) {
+      throw new Error(message, { cause: error });
+    }
+    console.warn(message, error);
+    return [];
+  });
+  if (import.meta.env.PROD) tourCategories.set(locale, result);
+  return result;
+}
+
+export function tourMenuGroups(categories: TourCategory[], tours: Tour[]) {
+  const groups = categories.map((category) => ({
+    ...category,
+    tours: tours.filter((tour) => tour.categoriaTour?.some(({ documentId }) => documentId === category.documentId)),
+  })).filter((category) => category.tours.length > 0);
+
+  const promotions = groups.find(({ documentId }) => documentId === site.promotionsCategory);
+  const sections = groups.filter(({ documentId }) => documentId !== site.promotionsCategory);
+  if (promotions) sections.unshift({ ...promotions, nombre: 'Top Tours' });
+  return sections;
+}
+
+function getPages(collection: PageCollection, locale: Locale) {
+  const key = `${collection}:${locale}` as const;
+  const cached = pages.get(key);
+  if (cached) return cached;
+
+  const result = readCollection<Page>(collection, locale, {
+    'populate[imagenDestacada]': 'true',
+    'populate[seo][populate][metaImagen]': 'true',
+  }).catch((error) => {
+    const message = `No se pudo cargar /api/${collection} de Strapi (${locale}).`;
+    if (import.meta.env.STRAPI_REQUIRED === '1' || onWorkersBuild) {
+      throw new Error(message, { cause: error });
+    }
+    console.warn(message, error);
+    return [];
+  });
+  if (import.meta.env.PROD) pages.set(key, result);
+  return result;
+}
+
+export async function getLandingPages(locale: Locale) {
+  const entries = await getPages('paginas', locale);
+  // The localized homepages already own /es/ and /pt/.
+  return entries.filter(({ slug }) => locale !== defaultLocale || !localizedLocales.some((language) => language === slug));
 }
 
 function getTourInformation(locale: Locale) {
@@ -166,7 +256,9 @@ export async function localUploadPaths() {
     }
   }
 
-  const content = await Promise.all(locales.flatMap((locale) => [getTours(locale), getTourInformation(locale)]));
+  const content = await Promise.all(locales.flatMap((locale) =>
+    [getTours(locale), getTourInformation(locale), getPages('paginas', locale), getPages('blogs', locale)],
+  ));
   collect(content);
   return Array.from(filenames, (filename) => ({
     params: { filename },
@@ -189,12 +281,18 @@ export function safeUrl(value?: string | null, kind: 'link' | 'image' = 'link') 
   }
 }
 
+// Strapi generates thumbnail (245w, admin only), small (500w), medium (750w), large (1000w) and keeps the
+// original. Serve at most three sizes (phone, tablet, desktop) and never an image wider than this.
+const maxImageWidth = 1600;
+
 export function mediaUrls(image?: Media | null) {
   const src = safeUrl(image?.url, 'image');
   if (!src) return undefined;
 
+  const { small, medium, large } = image?.formats ?? {};
+  const original = image?.width && image.width <= maxImageWidth ? image : undefined;
   const variants = new Map<number, string>();
-  for (const format of [...Object.values(image?.formats ?? {}), image]) {
+  for (const format of [small, medium, original ?? large ?? medium]) {
     const url = safeUrl(format?.url, 'image');
     if (url && format?.width) variants.set(format.width, url);
   }
@@ -204,7 +302,7 @@ export function mediaUrls(image?: Media | null) {
     width: image?.width,
     height: image?.height,
     alt: image?.alternativeText,
-    srcset: variants.size > 1
+    srcset: variants.size
       ? [...variants].sort(([a], [b]) => a - b).map(([width, url]) => `${url} ${width}w`).join(', ')
       : undefined,
   };
@@ -212,12 +310,29 @@ export function mediaUrls(image?: Media | null) {
 
 export function hasContent(blocks?: Block[] | null): boolean {
   return blocks?.some((block) => Boolean(
-    block.text?.trim() || (block.type === 'image' && safeUrl(block.image?.url, 'image')) || hasContent(block.children),
+    block.text?.trim() || youtubeBlock(block) || tableRows(block)?.some(row => row.some(cell => cell.trim())) ||
+    (block.type === 'image' && safeUrl(block.image?.url, 'image')) || hasContent(block.children),
   )) ?? false;
 }
 
+export function youtubeBlock(block: Block) {
+  if (block.type !== 'code' || typeof block.youtubeId !== 'string' || !/^[\w-]{11}$/.test(block.youtubeId)) return;
+  return {
+    id: block.youtubeId,
+    title: typeof block.youtubeTitle === 'string' && block.youtubeTitle.trim() ? block.youtubeTitle : 'YouTube',
+  };
+}
+
+export function tableRows(block: Block) {
+  const rows = block.tableRows;
+  if (block.type !== 'code' || !Array.isArray(rows) || !rows.length) return undefined;
+  return rows.every(row => Array.isArray(row) && row.length > 0 &&
+    row.length === rows[0].length && row.every(cell => typeof cell === 'string')) ? rows : undefined;
+}
+
 export function blockText(blocks?: Block[] | null): string {
-  return (blocks ?? []).map((block) => block.text ?? blockText(block.children)).join(' ').replace(/\s+/g, ' ').trim();
+  return (blocks ?? []).map((block) => block.text ?? tableRows(block)?.flat().join(' ') ?? blockText(block.children))
+    .join(' ').replace(/\s+/g, ' ').trim();
 }
 
 export function tourTitle(tour: Tour) {
@@ -260,5 +375,28 @@ export async function localizedTourPaths() {
   return (await detailRoutes(localizedLocales)).map((props) => ({
     params: { locale: props.tour.locale, slug: props.tour.slug },
     props,
+  }));
+}
+
+export async function contentPaths(collection: PageCollection, localized = false) {
+  const targets = localized ? localizedLocales : [defaultLocale];
+  const pathFor = collection === 'blogs' ? blogPath : pagePath;
+  const all = (await Promise.all(locales.map((locale) =>
+    collection === 'blogs' ? getPages(collection, locale) : getLandingPages(locale),
+  ))).flat();
+  const translations = new Map<string, Partial<Record<Locale, string>>>();
+
+  for (const page of all) {
+    const paths = translations.get(page.documentId) ?? {};
+    paths[page.locale] = pathFor(page.locale, page.slug);
+    translations.set(page.documentId, paths);
+  }
+
+  return all.filter(({ locale }) => targets.includes(locale)).map((page) => ({
+    params: localized ? { locale: page.locale, slug: page.slug } : { slug: page.slug },
+    props: {
+      page,
+      alternatives: translations.get(page.documentId) ?? {},
+    },
   }));
 }

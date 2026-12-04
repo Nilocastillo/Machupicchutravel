@@ -1,0 +1,51 @@
+---
+import site from '../data/site.json';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import type { Locale } from '../lib/site';
+import { blockText, getTours, hasContent, mediaUrls, type Page } from '../lib/strapi';
+import Blocks from './Blocks.astro';
+import TourCatalog from './TourCatalog.astro';
+import TourDiscovery from './TourDiscovery.astro';
+
+interface Props {
+  page: Page;
+  alternatives: Partial<Record<Locale, string>>;
+}
+
+const { page, alternatives } = Astro.props;
+const { locale } = page;
+const catalog = await getTours(locale);
+const showCatalog = catalog.tours.length > 0;
+const cover = mediaUrls(page.imagenDestacada);
+const coverSizes = showCatalog ? '(min-width: 90rem) 1000px, (min-width: 62rem) 70vw, 91vw' : '(min-width: 90rem) 1300px, 91vw';
+const title = page.seo?.metaTitulo?.trim() || `${page.titulo} | ${site.brand}`;
+const description = page.seo?.metaDescripcion?.trim() || blockText(page.contenido).slice(0, 160).trim() || page.titulo;
+const socialImage = mediaUrls(page.seo?.metaImagen)?.src || cover?.src;
+---
+<SiteLayout {locale} {alternatives} {title} {description} {socialImage} showAwards>
+  <div class:list={[
+    'shell grid items-start gap-6 pt-[clamp(1.25rem,3vi,2.75rem)] pb-[clamp(3rem,5vi,5.25rem)]',
+    showCatalog && 'min-[62rem]:grid-cols-[minmax(0,1fr)_minmax(17rem,25%)]',
+  ]}>
+    <div class="min-w-0">
+      <article aria-labelledby="page-title">
+        <h1 id="page-title" class="text-h1 mt-0 text-balance wrap-anywhere">{page.titulo}</h1>
+        {cover && (
+          <img
+            class="mt-5 h-auto max-w-full rounded-[0.45rem]"
+            src={cover.src}
+            srcset={cover.srcset}
+            sizes={cover.srcset ? coverSizes : undefined}
+            width={cover.width}
+            height={cover.height}
+            alt={cover.alt ?? ''}
+            fetchpriority="high"
+          />
+        )}
+        {hasContent(page.contenido) && <div class="mt-5 wrap-anywhere leading-relaxed"><Blocks blocks={page.contenido} /></div>}
+      </article>
+      <TourDiscovery {locale} {...catalog} stacked />
+    </div>
+    {showCatalog && <TourCatalog {locale} tours={catalog.tours} />}
+  </div>
+</SiteLayout>

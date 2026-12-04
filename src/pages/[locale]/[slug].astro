@@ -1,0 +1,7 @@
+---
+import PageDetail from '../../components/PageDetail.astro';
+import { contentPaths } from '../../lib/strapi';
+
+export const getStaticPaths = () => contentPaths('paginas', true);
+---
+<PageDetail {...Astro.props} />

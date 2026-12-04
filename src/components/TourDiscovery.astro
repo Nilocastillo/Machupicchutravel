@@ -1,0 +1,68 @@
+---
+import site from '../data/site.json';
+import { tourPath, type Locale } from '../lib/site';
+import { getTourCategories, tourTitle, type Tour } from '../lib/strapi';
+import Icon from './Icon.astro';
+import TourCard from './TourCard.astro';
+import RecommendationVideos from './RecommendationVideos.astro';
+
+interface Props {
+  locale: Locale;
+  tours: Tour[];
+  unavailable: boolean;
+  stacked?: boolean;
+}
+
+const { locale, tours, unavailable, stacked = false } = Astro.props;
+const copy = site.copy[locale];
+const categories = await getTourCategories(locale);
+const promotions = categories.find(({ documentId }) => documentId === site.promotionsCategory);
+const offers = promotions ? tours.filter((tour) =>
+  tour.categoriaTour?.some(({ documentId }) => documentId === promotions.documentId),
+) : [];
+const byDocument = new Map(tours.map((tour) => [tour.documentId, tour]));
+const curated = site.featuredTours.flatMap(({ documentId }) => {
+  const tour = byDocument.get(documentId);
+  return tour ? [tour] : [];
+});
+const featuredTours = offers.length ? offers : curated.length ? curated : tours.slice(0, 9);
+const featuredIds = new Set(featuredTours.map(({ documentId }) => documentId));
+const otherTours = tours.filter(({ documentId }) => !featuredIds.has(documentId));
+---
+<div class:list={[
+  'discovery grid gap-y-8 pt-[clamp(1.85rem,3.6vi,3.2rem)] [&>*]:grid [&>*]:min-w-0 [&>*]:content-start [&>*]:gap-y-[0.9rem]',
+  !stacked && `shell gap-x-[clamp(1rem,2.2vi,2rem)] pb-[clamp(3rem,5vi,5.25rem)]
+    min-[74rem]:grid-cols-[minmax(0,2.75fr)_minmax(0,1fr)] min-[74rem]:gap-y-[0.9rem]
+    min-[74rem]:[&>*]:row-span-2 min-[74rem]:[&>*]:grid-rows-[minmax(2.2rem,auto)_auto]
+    min-[74rem]:supports-[grid-template-rows:subgrid]:[&>*]:grid-rows-subgrid min-[74rem]:[&>*>h2]:self-end`,
+]}>
+  <section id="tours" aria-labelledby="tours-title">
+    <h2 id="tours-title" class="tour-heading text-h2">{copy.topToursTitle}</h2>
+    <div>
+      {featuredTours.length > 0 ? (
+        <ul class="tour-grid grid gap-[clamp(0.55rem,0.85vi,0.8rem)] min-[34rem]:grid-cols-2 min-[64rem]:grid-cols-3 [&>li]:grid [&>li]:min-w-0" role="list">
+          {featuredTours.map((tour) => <li><TourCard {tour} /></li>)}
+        </ul>
+      ) : (
+        <p class="tour-status rounded-lg border border-line p-4 text-muted">{unavailable ? copy.tourUnavailable : copy.tourEmpty}</p>
+      )}
+
+      {otherTours.length > 0 && (
+        <details class="catalog group mt-[1.35rem]">
+          <summary class="inline-flex min-h-11 items-center gap-[1.2rem] rounded-[0.45rem] border border-[#aeb99a] px-[0.9rem] text-small font-[750] text-forest hover:bg-mist group-open:bg-mist group-open:[&_svg]:rotate-180 [&::-webkit-details-marker]:hidden">{copy.moreTours} <Icon name="chevron" size={18} /></summary>
+          <ul class="mt-[0.8rem] divide-y divide-line" role="list">
+            {otherTours.map((tour) => (
+              <li><a href={tourPath(locale, tour.slug)} class="flex min-h-11 items-center justify-between gap-[0.7rem] px-[0.2rem] py-[0.65rem] text-small hover:underline">{tourTitle(tour)} <Icon name="arrow" size={17} /></a></li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  </section>
+
+  <RecommendationVideos
+    {locale}
+    limit={stacked ? 9 : 3}
+    thumbnailSizes={stacked ? '(min-width: 90rem) 430px, (min-width: 42rem) 30vw, 92vw' : undefined}
+  />
+</div>

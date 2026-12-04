@@ -1,0 +1,109 @@
+---
+import site from '../data/site.json';
+import { tourPath, type Locale } from '../lib/site';
+import { getTourCategories, getTours, tourMenuGroups, tourTitle } from '../lib/strapi';
+import Icon from './Icon.astro';
+
+interface Props { locale: Locale }
+
+const { locale } = Astro.props;
+const [categories, { tours }] = await Promise.all([getTourCategories(locale), getTours(locale)]);
+const menus = tourMenuGroups(categories, tours);
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
+---
+{menus.map(({ documentId, nombre, tours }) => (
+  <li class="min-w-0">
+    <details class="group min-[64rem]:relative" name="tour-category" data-tour-category>
+      <summary class:list={[
+        'flex min-h-12 list-none items-center gap-2.5 rounded-md px-2.5 py-2 leading-tight wrap-anywhere min-[48rem]:min-h-11 min-[48rem]:gap-1.5',
+        'focus-visible:-outline-offset-2 group-open:bg-forest group-open:text-paper [&::-webkit-details-marker]:hidden',
+        documentId === site.promotionsCategory
+          ? 'bg-lime font-extrabold text-deep group-not-open:hover:bg-[#e9f1c7]'
+          : 'group-not-open:hover:bg-mist group-not-open:hover:text-forest',
+      ]}>
+        <span>{nombre}</span>
+        <Icon name="chevron" size={14} class="ms-auto shrink-0 motion-safe:transition-transform group-open:rotate-180" />
+      </summary>
+      <ul class="tour-menu-panel my-1 ms-4 min-[48rem]:max-h-[min(24rem,58svh)] min-[48rem]:overflow-y-auto rounded-e-md border-s-2 border-line bg-mist/50 p-1.5
+        min-[48rem]:absolute min-[48rem]:inset-x-0 min-[48rem]:top-full min-[48rem]:z-20 min-[48rem]:m-0
+        min-[48rem]:overscroll-contain min-[48rem]:rounded-lg min-[48rem]:border min-[48rem]:bg-paper min-[48rem]:shadow-[0_0.5rem_1.5rem_#232b1829]
+        min-[64rem]:start-[var(--menu-offset,0px)] min-[64rem]:end-auto min-[64rem]:w-[26rem]
+        [&_a]:flex [&_a]:min-h-12 [&_a]:items-center [&_a]:gap-2.5 [&_a]:rounded-md min-[48rem]:[&_a]:min-h-11
+        [&_a]:px-3 [&_a]:py-2 [&_a]:leading-snug [&_a:hover]:bg-mist [&_a:hover]:text-forest
+        [&_a:focus-visible]:-outline-offset-2 [&_a[aria-current=page]]:bg-mist">
+        {tours.map((tour) => {
+          const href = tourPath(locale, tour.slug);
+          return (
+            <li>
+              <a {href} class="wrap-anywhere" aria-current={href.slice(0, -1) === currentPath ? 'page' : undefined}>
+                <Icon name="arrow" size={15} class="shrink-0 text-moss" />
+                {tourTitle(tour)}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  </li>
+))}
+
+<script>
+  const dropdownLayout = matchMedia('(min-width: 48rem)');
+  const desktop = matchMedia('(min-width: 64rem)');
+  const menus = document.querySelectorAll<HTMLDetailsElement>('[data-tour-category]');
+
+  for (const menu of menus) {
+    const summary = menu.querySelector('summary')!;
+    const panel = menu.querySelector('.tour-menu-panel')!;
+    let openedByHover = false;
+
+    function fitPanel() {
+      if (!menu.open) return;
+      menu.style.removeProperty('--menu-offset');
+      if (!desktop.matches) return;
+      const overflow = panel.getBoundingClientRect().right - document.documentElement.clientWidth + 12;
+      if (overflow > 0) menu.style.setProperty('--menu-offset', `${-overflow}px`);
+    }
+
+    menu.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse' || !desktop.matches || menu.open) return;
+      if ([...menus].some((other) => other !== menu && other.open && other.contains(document.activeElement))) return;
+      openedByHover = true;
+      menu.open = true;
+    });
+
+    menu.addEventListener('pointerleave', () => {
+      if (openedByHover && !panel.contains(document.activeElement)) menu.open = false;
+      openedByHover = false;
+    });
+
+    summary.addEventListener('click', (event) => {
+      // A click pins the menu that the mouse has just opened.
+      if (openedByHover && menu.open && event.detail > 0) {
+        event.preventDefault();
+        openedByHover = false;
+      }
+    });
+
+    menu.addEventListener('toggle', () => {
+      if (!menu.open) openedByHover = false;
+      fitPanel();
+    });
+    window.addEventListener('resize', fitPanel);
+
+    document.addEventListener('click', (event) => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    });
+    menu.addEventListener('focusout', (event) => {
+      // Closing an inline list during focus changes can move the link being tapped.
+      if (!dropdownLayout.matches) return;
+      if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open = false;
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      event.preventDefault();
+      menu.open = false;
+      summary.focus();
+    });
+  }
+</script>

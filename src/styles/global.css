@@ -2,7 +2,7 @@
 
 @theme {
   --color-paper: #f7f5ec;
-  --color-ink: #242a1c;
+  --color-ink: #111111;
   --color-forest: #303a1e;
   --color-deep: #232b18;
   --color-moss: #566936;
@@ -16,6 +16,48 @@
   --color-youtube-hover: #d6002b;
   --font-sans: "DM Sans Variable", sans-serif;
   --font-mono: var(--font-sans);
+
+  /* One type scale for the whole site: text-h1 … text-h6 and text-body. */
+  --text-h1: clamp(2rem, 1.6rem + 1.6vi, 2.75rem);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.035em;
+  --text-h1--font-weight: 600;
+  --text-h2: clamp(1.5rem, 1.25rem + 1vi, 2rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h2--font-weight: 600;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.6vi, 1.5rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 700;
+  --text-h4: clamp(1.125rem, 1.05rem + 0.3vi, 1.25rem);
+  --text-h4--line-height: 1.25;
+  --text-h4--font-weight: 700;
+  --text-h5: clamp(1.0625rem, 1.03rem + 0.15vi, 1.125rem);
+  --text-h5--line-height: 1.3;
+  --text-h5--font-weight: 700;
+  --text-h6: clamp(1rem, 0.98rem + 0.1vi, 1.0625rem);
+  --text-h6--line-height: 1.35;
+  --text-h6--font-weight: 700;
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-small: clamp(0.875rem, 0.85rem + 0.1vi, 0.9375rem);
+  --text-small--line-height: 1.45;
+  --text-caption: clamp(0.75rem, 0.73rem + 0.08vi, 0.8125rem);
+  --text-caption--line-height: 1.4;
+
+  /* Finite on purpose: it only has to cover the load, not repaint behind a loaded image forever. */
+  --animate-menu-in: menu-in 0.16s ease-out;
+  @keyframes menu-in {
+    from { opacity: 0; transform: translateY(-0.5rem); }
+    to { opacity: 1; transform: none; }
+  }
+
+  --animate-shimmer: shimmer 1.6s linear 8;
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
 }
 
 @layer base {
@@ -26,6 +68,15 @@
   }
 
   html { @apply motion-safe:scroll-smooth; }
+
+  /* Every heading and paragraph follows the shared scale, wherever it comes from. */
+  body { @apply text-body; }
+  h1 { @apply text-h1; }
+  h2 { @apply text-h2; }
+  h3 { @apply text-h3; }
+  h4 { @apply text-h4; }
+  h5 { @apply text-h5; }
+  h6 { @apply text-h6; }
 
   a, summary { -webkit-tap-highlight-color: transparent; }
   summary { @apply cursor-pointer; }
@@ -40,8 +91,7 @@
 }
 
 @utility section-title {
-  @apply mt-[0.55rem] text-[clamp(2rem,1.3rem+2.6vi,3.8rem)] leading-[1.08]
-    font-[550] tracking-[-0.047em] text-balance;
+  @apply mt-[0.55rem] text-h2 text-balance;
 }
 
 @utility action {

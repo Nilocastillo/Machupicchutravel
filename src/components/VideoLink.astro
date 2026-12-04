@@ -15,7 +15,9 @@ interface Props {
 const { id, image, title, sizes = '(min-width: 60rem) 25vw, 80vw', watchLabel, playLabel } = Astro.props;
 const thumbnail = image ? travelImage(image) : undefined;
 const youtubeThumbnail = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
-const imageStyle = 'aspect-video w-full bg-deep object-cover';
+// The image box is reserved up front. Until the picture arrives, this skeleton shows through (the loaded image covers it).
+const imageStyle = `aspect-video w-full object-cover bg-deep bg-size-[200%_100%]
+  bg-[linear-gradient(90deg,var(--color-deep)_30%,var(--color-forest)_50%,var(--color-deep)_70%)] motion-safe:animate-shimmer`;
 const playPosition = 'absolute inset-0 m-auto grid place-items-center';
 const redPlay = 'z-10 h-[clamp(2.3rem,2.2rem+0.7vi,3rem)] w-[clamp(3.2rem,3rem+1.1vi,4.2rem)] rounded-[0.73rem] bg-youtube text-white';
 ---
@@ -40,7 +42,7 @@ const redPlay = 'z-10 h-[clamp(2.3rem,2.2rem+0.7vi,3rem)] w-[clamp(3.2rem,3rem+1
       )}
       {watchLabel && (
         <span data-video-title class="video-name absolute inset-x-[0.9rem] top-[0.85rem] z-10 line-clamp-2
-          text-[clamp(0.9rem,0.8rem+0.45vi,1.2rem)] leading-tight font-[750] text-white text-shadow-[0_1px_4px_#141714]">{title}</span>
+          text-h6 leading-tight text-white text-shadow-[0_1px_4px_#141714]">{title}</span>
       )}
       <span class:list={[
         'play-icon pointer-events-none group-data-[player-ready]/video:hidden',
@@ -49,13 +51,13 @@ const redPlay = 'z-10 h-[clamp(2.3rem,2.2rem+0.7vi,3rem)] w-[clamp(3.2rem,3rem+1
       ]}><Icon name="play" size={watchLabel ? 28 : 19} /></span>
       {watchLabel && (
         <span class="video-watch absolute end-0 bottom-0 z-10 flex items-center gap-[0.4rem] rounded-ss-[0.55rem] rounded-ee-[0.85rem]
-          bg-[#141714d9] px-3 py-2 text-[0.8rem] leading-tight font-[750] text-white [&_svg]:shrink-0">
+          bg-[#141714d9] px-3 py-2 text-caption leading-tight font-[750] text-white [&_svg]:shrink-0">
           <Icon name="youtube" size={18} />{watchLabel}
         </span>
       )}
     </span>
     {!watchLabel && (
-      <span class="video-caption flex items-center justify-between gap-[0.55rem] pt-[0.55rem] text-[0.82rem] font-bold
+      <span class="video-caption flex items-center justify-between gap-[0.55rem] pt-[0.55rem] text-small font-bold
         underline-offset-[0.2em] group-hover/link:underline [&_svg]:shrink-0">{title}<Icon name="external" size={15} /></span>
     )}
   </a>

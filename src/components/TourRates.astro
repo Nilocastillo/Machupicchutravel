@@ -21,14 +21,14 @@ const price = (value?: number | string | null) => (
     ? amount.format(Number(value)).replace(/\u00a0/g, ' ')
     : undefined
 );
-const tableStyle = 'w-full text-sm [&_:is(th,td)]:align-top [&_:is(th,td)]:px-2 [&_:is(th,td)]:py-3 min-[40rem]:[&_:is(th,td)]:px-4 [&_tbody_tr]:border-t [&_tbody_tr]:border-line';
+const tableStyle = 'w-full text-small [&_:is(th,td)]:align-top [&_:is(th,td)]:px-2 [&_:is(th,td)]:py-3 min-[40rem]:[&_:is(th,td)]:px-4 [&_tbody_tr]:border-t [&_tbody_tr]:border-line';
 ---
 {(showHotels || trains.length > 0) && (
   <section aria-labelledby="rates-title">
     <h2 id="rates-title" class="section-title">{copy.rates}</h2>
     <div class="rates-shell overflow-auto rounded-xl border border-line" tabindex="0" role="region" aria-labelledby="rates-title">
       {showHotels ? (
-        <table class="hotel-rates w-full text-sm" role="table" aria-labelledby="rates-title">
+        <table class="hotel-rates w-full text-small" role="table" aria-labelledby="rates-title">
           <thead role="rowgroup" class="bg-forest text-paper">
             <tr role="row">
               <th class="w-[17%] text-center" scope="col" role="columnheader">{copy.category}</th>
@@ -47,7 +47,7 @@ const tableStyle = 'w-full text-sm [&_:is(th,td)]:align-top [&_:is(th,td)]:px-2 
                       <>
                         <span class="sr-only">{rating} {copy.stars}</span>
                         <span aria-hidden="true" class="hotel-stars">{'★'.repeat(Number(rating))}</span>
-                        {superior && <span class="mt-1 block text-xs font-bold">{copy.superior}</span>}
+                        {superior && <span class="mt-1 block text-caption font-bold">{copy.superior}</span>}
                       </>
                     ) : category.estrellas || '—'}
                   </th>
@@ -58,9 +58,9 @@ const tableStyle = 'w-full text-sm [&_:is(th,td)]:align-top [&_:is(th,td)]:px-2 
                     const formatted = price(category[key]);
                     return (
                       <td role="cell" class="hotel-price">
-                        <span class="hotel-room-label text-xs font-semibold" aria-hidden="true">{label}</span>
+                        <span class="hotel-room-label text-caption font-semibold" aria-hidden="true">{label}</span>
                         <span class="block font-bold tabular-nums">{formatted ?? '—'}</span>
-                        {formatted && <small class="mt-1 block text-xs leading-tight">{copy.pricePerPerson}</small>}
+                        {formatted && <small class="mt-1 block text-caption leading-tight">{copy.pricePerPerson}</small>}
                       </td>
                     );
                   })}
@@ -79,7 +79,7 @@ const tableStyle = 'w-full text-sm [&_:is(th,td)]:align-top [&_:is(th,td)]:px-2 
                 <th scope="row" class="text-start font-normal wrap-anywhere"><Blocks blocks={train.tren} /></th>
                 <td class="text-end whitespace-nowrap">
                   <span class="block font-bold tabular-nums">{formatted ?? '—'}</span>
-                  {formatted && <small class="mt-1 block text-xs leading-tight">{copy.pricePerPerson}</small>}
+                  {formatted && <small class="mt-1 block text-caption leading-tight">{copy.pricePerPerson}</small>}
                 </td>
               </tr>
             );
@@ -122,7 +122,7 @@ const tableStyle = 'w-full text-sm [&_:is(th,td)]:align-top [&_:is(th,td)]:px-2 
     background: color-mix(in srgb, var(--color-mist) 50%, transparent);
     text-align: center;
     vertical-align: middle;
-    font-size: 1.125rem;
+    font-size: var(--text-h5);
     line-height: 1.25;
   }
 
@@ -166,7 +166,7 @@ const tableStyle = 'w-full text-sm [&_:is(th,td)]:align-top [&_:is(th,td)]:px-2 
     .hotel-rates .hotel-price {
       padding: 0.65rem 0.375rem 0.75rem;
       border-block-start: 1px solid var(--color-line);
-      font-size: 1rem;
+      font-size: var(--text-body);
       overflow-wrap: anywhere;
     }
 

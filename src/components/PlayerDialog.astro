@@ -1,0 +1,22 @@
+---
+import { externalLink } from '../lib/site';
+import Icon from './Icon.astro';
+
+interface Props { id: string; closeLabel: string; watchLabel: string }
+const { id, closeLabel, watchLabel } = Astro.props;
+---
+<dialog aria-labelledby={id} closedby="any"
+  class="player-dialog fixed inset-0 m-auto max-h-[calc(100dvb-1.5rem)] w-[calc(100%-1.5rem)] max-w-[54rem] overflow-auto
+    rounded-[0.8rem] border border-moss bg-deep text-paper backdrop:overflow-hidden backdrop:overscroll-contain
+    backdrop:bg-[#131810d9] [&:modal]:overscroll-contain">
+  <header class="player-header flex items-center justify-between gap-2 py-[0.55rem] ps-4 pe-3">
+    <h3 {id} data-player-title class="leading-tight font-[750] wrap-anywhere"></h3>
+    <form method="dialog">
+      <button type="submit" class="player-close grid size-11 cursor-pointer place-items-center rounded-[0.4rem] text-paper hover:bg-forest" aria-label={closeLabel} autofocus>
+        <Icon name="close" size={21} />
+      </button>
+    </form>
+  </header>
+  <div class="player-frame aspect-video min-h-[200px] bg-black [&>iframe]:block [&>iframe]:size-full [&>iframe]:border-0" data-player-frame></div>
+  <a class="text-link player-link mx-4 text-small text-lime" data-player-link {...externalLink}><Icon name="external" size={16} />{watchLabel}</a>
+</dialog>

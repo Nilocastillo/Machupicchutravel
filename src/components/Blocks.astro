@@ -5,4 +5,4 @@ import BlockNode from './BlockNode.astro';
 interface Props { blocks?: Block[] | null }
 const { blocks } = Astro.props;
 ---
-<div class="blocks space-y-[0.72em]">{blocks?.map((block) => <BlockNode {block} />)}</div>
+<div class="blocks space-y-[0.72em] text-(length:--text-body)">{blocks?.map((block) => <BlockNode {block} />)}</div>

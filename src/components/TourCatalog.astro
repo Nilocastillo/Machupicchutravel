@@ -1,0 +1,43 @@
+---
+import site from '../data/site.json';
+import { tourPath, type Locale } from '../lib/site';
+import { getTourCategories, tourMenuGroups, tourTitle, type Tour } from '../lib/strapi';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+  tours: Tour[];
+  currentSlug?: string;
+}
+
+const { locale, tours, currentSlug } = Astro.props;
+const copy = site.copy[locale];
+const sections = tourMenuGroups(await getTourCategories(locale), tours);
+const categorized = new Set(sections.flatMap((section) => section.tours.map(({ documentId }) => documentId)));
+const otherTours = tours.filter(({ documentId }) => !categorized.has(documentId));
+if (otherTours.length > 0) {
+  sections.push({ documentId: 'uncategorized', nombre: copy.otherTours, tours: otherTours });
+}
+---
+<aside aria-label={copy.tours} class="min-w-0 rounded-[0.55rem] border border-line text-black [&>section:first-child>h2]:rounded-t-[0.5rem]">
+  {sections.map((section) => (
+    <section>
+      <h2 class="bg-[#749536] px-4 py-[0.7rem] text-h5 text-white">{section.nombre}</h2>
+      <ul class="divide-y divide-line" role="list">
+        {section.tours.map((tour) => (
+          <li>
+            <a
+              href={tourPath(locale, tour.slug)}
+              aria-current={tour.slug === currentSlug ? 'page' : undefined}
+              class="flex min-h-11 items-center justify-between gap-3 px-4 py-2 text-sm leading-snug font-normal wrap-anywhere
+                hover:bg-mist hover:underline focus-visible:-outline-offset-2 aria-[current=page]:bg-lime/45"
+            >
+              {tourTitle(tour)}
+              <Icon name="arrow" size={16} class="shrink-0" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</aside>

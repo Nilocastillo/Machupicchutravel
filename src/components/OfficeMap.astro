@@ -1,0 +1,32 @@
+---
+import site from '../data/site.json';
+import { externalLink, type Locale } from '../lib/site';
+import Icon from './Icon.astro';
+
+interface Props { locale: Locale }
+
+const { locale } = Astro.props;
+const copy = site.copy[locale];
+const directions = new URL('https://www.google.com/maps/dir/');
+directions.search = new URLSearchParams({ api: '1', destination: `${site.brand}, ${site.contact.address.join(', ')}` }).toString();
+---
+<section class="shell pb-[clamp(3rem,5vi,5.25rem)]" aria-labelledby="office-title">
+  <div class="grid overflow-hidden rounded-[1rem] border border-line bg-mist min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    <div class="flex flex-col items-start justify-center p-[clamp(1.25rem,3.25vi,3.1rem)]">
+      <Icon name="pin" size={25} class="text-moss" />
+      <h2 id="office-title" class="mt-3 text-h2 text-balance">{copy.officeTitle}</h2>
+      <address class="mt-3 leading-relaxed text-muted not-italic">
+        {site.contact.address.map((line) => <div>{line}</div>)}
+      </address>
+      <a href={directions.href} {...externalLink} class="text-link mt-4 text-small text-forest underline">{copy.directions}<Icon name="external" size={16} /></a>
+    </div>
+    <iframe
+      class="block h-[clamp(16rem,32vi,23rem)] w-full border-0 bg-line"
+      title={copy.officeTitle}
+      src={site.contact.mapsEmbed}
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      allowfullscreen
+    ></iframe>
+  </div>
+</section>

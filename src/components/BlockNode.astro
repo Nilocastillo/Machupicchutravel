@@ -1,15 +1,27 @@
 ---
-import { mediaUrls, safeUrl, type Block } from '../lib/strapi';
+import { mediaUrls, safeUrl, tableRows, youtubeBlock, type Block } from '../lib/strapi';
 import { externalLinkAttributes } from '../lib/site';
 import InlineText from './InlineText.astro';
 
 interface Props { block: Block }
 const { block } = Astro.props;
 const children = block.children ?? [];
-const Heading = ({ 1: 'h3', 2: 'h3', 3: 'h4', 4: 'h5', 5: 'h6', 6: 'h6' } as const)[(block.level ?? 1) as 1 | 2 | 3 | 4 | 5 | 6] ?? 'h3';
+// Strapi heading levels are respected as-is: h1 → <h1>, h2 → <h2>, and so on.
+// Sizes come from the shared scale in global.css (--text-h1 … --text-h4).
+const headings = {
+  1: ['h1', 'text-h1'],
+  2: ['h2', 'text-h2'],
+  3: ['h3', 'text-h3'],
+  4: ['h4', 'text-h4'],
+  5: ['h5', 'text-h5'],
+  6: ['h6', 'text-h6'],
+} as const;
+const [Heading, headingSize] = headings[(block.level ?? 1) as keyof typeof headings] ?? headings[3];
 const List = block.format === 'ordered' ? 'ol' : 'ul';
 const href = block.type === 'link' ? safeUrl(block.url) : undefined;
 const media = block.type === 'image' ? mediaUrls(block.image) : undefined;
+const rows = tableRows(block);
+const video = youtubeBlock(block);
 const marks = ([
   [block.bold, 'strong'], [block.italic, 'em'], [block.underline, 'u'],
   [block.strikethrough, 's'], [block.code, 'code'],
@@ -18,12 +30,31 @@ const marks = ([
 {
   block.type === 'text' ? <InlineText text={block.text ?? ''} {marks} /> :
   block.type === 'paragraph' ? <p>{children.map((child) => <Astro.self block={child} />)}</p> :
-  block.type === 'heading' ? <Heading class="leading-tight font-bold">{children.map((child) => <Astro.self block={child} />)}</Heading> :
+  block.type === 'heading' ? <Heading class:list={['mt-[1.4em] text-balance first:mt-0', headingSize]}>{children.map((child) => <Astro.self block={child} />)}</Heading> :
   block.type === 'list' ? <List class:list={['ps-[1.3em]', List === 'ol' ? 'list-decimal' : 'list-disc']}>{children.map((child) => <Astro.self block={child} />)}</List> :
   block.type === 'list-item' ? <li>{children.map((child) => <Astro.self block={child} />)}</li> :
   block.type === 'quote' ? <blockquote class="border-s-3 border-[#aab58d] ps-4">{children.map((child) => <Astro.self block={child} />)}</blockquote> :
+  video ? (
+    <iframe
+      class="block aspect-video min-h-[200px] w-full rounded-lg bg-black"
+      src={`https://www.youtube.com/embed/${video.id}`}
+      title={video.title}
+      loading="lazy"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen
+    ></iframe>
+  ) :
+  rows ? rows.some(row => row.some(cell => cell.trim())) && (
+    <div class="max-w-full overflow-x-auto rounded-lg border border-line">
+      <table class="w-full text-start text-small [&_:is(th,td)]:px-3 [&_:is(th,td)]:py-2 [&_:is(th,td)]:align-top">
+        <thead class="bg-forest text-paper"><tr>{rows[0].map(cell => <th scope="col" class="text-start">{cell}</th>)}</tr></thead>
+        <tbody>{rows.slice(1).map(row => <tr class="border-t border-line">{row.map(cell => <td>{cell}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  ) :
   block.type === 'code' ? <pre class="max-w-full overflow-auto"><code>{children.map((child) => child.text)}</code></pre> :
   block.type === 'link' && href ? <a {href} {...externalLinkAttributes(href)} class="wrap-anywhere text-moss underline underline-offset-[0.16em]">{children.map((child) => <Astro.self block={child} />)}</a> :
-  media ? <img class="h-auto max-w-full rounded-[0.45rem]" src={media.src} srcset={media.srcset} sizes={media.srcset ? '(min-width: 65rem) 65ch, 90vw' : undefined} width={media.width} height={media.height} alt={media.alt ?? ''} loading="lazy" decoding="async" /> :
+  media ? <img class="h-auto max-w-full rounded-[0.45rem]" src={media.src} srcset={media.srcset} sizes={media.srcset ? '(min-width: 65rem) 720px, 90vw' : undefined} width={media.width} height={media.height} alt={media.alt ?? ''} loading="lazy" decoding="async" /> :
   children.map((child) => <Astro.self block={child} />)
 }

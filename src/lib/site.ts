@@ -14,6 +14,19 @@ export function tourPath(locale: Locale, slug: string) {
   return `${homePath(locale)}tours/${encodeURIComponent(slug)}/`;
 }
 
+export interface TourCategory {
+  documentId: string;
+  nombre: string;
+}
+
+export function pagePath(locale: Locale, slug: string) {
+  return `${homePath(locale)}${encodeURIComponent(slug)}/`;
+}
+
+export function blogPath(locale: Locale, slug: string) {
+  return `${homePath(locale)}blog/${encodeURIComponent(slug)}/`;
+}
+
 const photos = import.meta.glob<ImageMetadata>('../assets/travel/*.webp', {
   eager: true,
   import: 'default',
