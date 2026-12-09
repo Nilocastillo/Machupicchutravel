@@ -2,6 +2,7 @@
 import { mediaUrls, safeUrl, tableRows, youtubeBlock, type Block } from '../lib/strapi';
 import { externalLinkAttributes } from '../lib/site';
 import InlineText from './InlineText.astro';
+import YouTubeEmbed from './YouTubeEmbed.astro';
 
 interface Props { block: Block }
 const { block } = Astro.props;
@@ -34,17 +35,7 @@ const marks = ([
   block.type === 'list' ? <List class:list={['ps-[1.3em]', List === 'ol' ? 'list-decimal' : 'list-disc']}>{children.map((child) => <Astro.self block={child} />)}</List> :
   block.type === 'list-item' ? <li>{children.map((child) => <Astro.self block={child} />)}</li> :
   block.type === 'quote' ? <blockquote class="border-s-3 border-[#aab58d] ps-4">{children.map((child) => <Astro.self block={child} />)}</blockquote> :
-  video ? (
-    <iframe
-      class="block aspect-video min-h-[200px] w-full rounded-lg bg-black"
-      src={`https://www.youtube.com/embed/${video.id}`}
-      title={video.title}
-      loading="lazy"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      allowfullscreen
-    ></iframe>
-  ) :
+  video ? <YouTubeEmbed id={video.id} title={video.title} /> :
   rows ? rows.some(row => row.some(cell => cell.trim())) && (
     <div class="max-w-full overflow-x-auto rounded-lg border border-line">
       <table class="w-full text-start text-small [&_:is(th,td)]:px-3 [&_:is(th,td)]:py-2 [&_:is(th,td)]:align-top">
