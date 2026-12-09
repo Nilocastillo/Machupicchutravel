@@ -6,6 +6,7 @@ import { externalLink, homePath, pagePath, type Locale } from '../lib/site';
 import { privacyPath } from '../lib/legal';
 import { getLandingPages } from '../lib/strapi';
 import Icon from './Icon.astro';
+import OfficeMap from './OfficeMap.astro';
 import VideoLink from './VideoLink.astro';
 
 interface Props {
@@ -28,6 +29,8 @@ const awardGroups = [
 const year = new Date().getFullYear();
 ---
 <footer>
+  <OfficeMap {locale} />
+
   {showAwards && (
     <div class="trust-band border-t border-line bg-[#f7f8ef]">
       <div class="shell trust pt-[clamp(2.4rem,3.1vi,3rem)] pb-[clamp(2.75rem,4.5vi,4.25rem)] text-center

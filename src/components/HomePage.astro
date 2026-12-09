@@ -4,7 +4,6 @@ import site from '../data/site.json';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { externalLink, homePath, locales, travelImage, youtubeChannel, type Locale } from '../lib/site';
 import { getTours } from '../lib/strapi';
-import OfficeMap from './OfficeMap.astro';
 import TourDiscovery from './TourDiscovery.astro';
 
 interface Props { locale: Locale }
@@ -81,5 +80,4 @@ const heroStyles = autoplay
   </section>
 
   <TourDiscovery {locale} {...catalog} />
-  <OfficeMap {locale} />
 </SiteLayout>
