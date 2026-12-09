@@ -1,0 +1,20 @@
+---
+import { render } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { legalPaths } from '../lib/legal';
+
+// Static legal pages from src/content/legal. Their slugs must not clash with Strapi pages or tours.
+export const getStaticPaths = legalPaths;
+
+type Props = Awaited<ReturnType<typeof legalPaths>>[number]['props'];
+const { entry, alternatives } = Astro.props as Props;
+const { Content } = await render(entry);
+---
+<SiteLayout locale={entry.data.locale} {alternatives} title={entry.data.metaTitle} description={entry.data.description}>
+  <article class="shell max-w-[48rem] pt-[clamp(1.25rem,3vi,2.75rem)] pb-[clamp(3rem,5vi,5.25rem)]" aria-labelledby="legal-title">
+    <h1 id="legal-title" class="text-h1 mt-0 text-balance">{entry.data.title}</h1>
+    <div class="mt-5 leading-relaxed [&_p]:mt-4 [&_p]:mb-0">
+      <Content />
+    </div>
+  </article>
+</SiteLayout>

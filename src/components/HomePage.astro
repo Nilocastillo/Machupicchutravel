@@ -4,7 +4,6 @@ import site from '../data/site.json';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { externalLink, homePath, locales, travelImage, youtubeChannel, type Locale } from '../lib/site';
 import { getTours } from '../lib/strapi';
-import Icon from './Icon.astro';
 import OfficeMap from './OfficeMap.astro';
 import TourDiscovery from './TourDiscovery.astro';
 
@@ -17,7 +16,27 @@ const alternatives = Object.fromEntries(locales.map((language) => [language, hom
 const heroImages = site.hero.map((slide) => ({ ...slide, src: travelImage(slide.image) }));
 const social = await getImage({ src: heroImages[0].src });
 const description = copy.homeDescription;
-const slideControl = 'absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-white hover:bg-[#1a24185e] focus-visible:outline-white [&_svg]:drop-shadow-[0_1px_3px_#1a2418]';
+
+// The hero slides on its own. A copy of the first photo closes the strip so the
+// loop restarts on an identical frame, without a visible jump back.
+const slideCount = heroImages.length;
+const autoplay = slideCount > 1;
+const slides = autoplay ? [...heroImages, heroImages[0]] : heroImages;
+const holdSeconds = 5;
+const moveSeconds = 1;
+const cycleSeconds = slideCount * (holdSeconds + moveSeconds);
+const at = (seconds: number) => `${Number(((seconds / cycleSeconds) * 100).toFixed(3))}%`;
+const heroKeyframes = heroImages
+  .map((_, index) => {
+    const start = index * (holdSeconds + moveSeconds);
+    return `${at(start)},${at(start + holdSeconds)}{transform:translateX(${-index * 100}%)}`;
+  })
+  .join('') + `100%{transform:translateX(${-slideCount * 100}%)}`;
+const heroStyles = autoplay
+  ? `@media (prefers-reduced-motion:no-preference){.hero-track{animation:hero-slide ${cycleSeconds}s ease-in-out infinite}}` +
+    `.hero:hover .hero-track,.hero:focus-within .hero-track{animation-play-state:paused}` +
+    `@keyframes hero-slide{${heroKeyframes}}`
+  : '';
 ---
 <SiteLayout
   {locale}
@@ -28,35 +47,32 @@ const slideControl = 'absolute top-1/2 grid size-11 -translate-y-1/2 place-items
   showAwards
 >
   <section class="home-lead mx-auto w-full max-w-(--site-width) px-[clamp(0.75rem,1.4vi,1.25rem)]" aria-labelledby="home-title">
-    <div class="hero flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden" role="region" aria-label={copy.heroGallery} tabindex="0">
-      {heroImages.map((slide, index) => {
-        const previous = heroImages[index - 1];
-        const next = heroImages[index + 1];
-        return (
-          <div class="hero-slide relative flex-[0_0_100%] snap-center bg-forest target:scroll-mt-48 focus-visible:-outline-offset-4" id={slide.image} tabindex="-1">
-            <Image
-              class="aspect-[3.25] w-full max-w-none object-cover max-[42rem]:aspect-[2.3]"
-              src={slide.src}
-              alt={slide.alt[locale]}
-              layout="constrained"
-              widths={[640, 1024, 1400]}
-              sizes="(min-width: 90rem) 1400px, 100vw"
-              loading={index === 0 ? 'eager' : 'lazy'}
-              fetchpriority={index === 0 ? 'high' : 'low'}
-            />
-            {previous && (
-              <a class:list={['hero-control hero-prev start-[0.45rem] [&_svg]:rotate-90', slideControl]} href={`#${previous.image}`} aria-label={copy.previousPhoto}>
-                <Icon name="chevron" size={30} />
-              </a>
-            )}
-            {next && (
-              <a class:list={['hero-control hero-next end-[0.45rem] [&_svg]:-rotate-90', slideControl]} href={`#${next.image}`} aria-label={copy.nextPhoto}>
-                <Icon name="chevron" size={30} />
-              </a>
-            )}
-          </div>
-        );
-      })}
+    {heroStyles && <style is:inline set:html={heroStyles} />}
+    <div
+      class="hero overflow-hidden focus-visible:-outline-offset-4"
+      role="region"
+      aria-label={copy.heroGallery}
+      tabindex={autoplay ? 0 : undefined}
+    >
+      <div class="hero-track flex">
+        {slides.map((slide, index) => {
+          const loopCopy = autoplay && index === slideCount;
+          return (
+            <div class="relative flex-[0_0_100%] bg-forest" aria-hidden={loopCopy ? 'true' : undefined}>
+              <Image
+                class="aspect-[3.25] w-full max-w-none object-cover max-[42rem]:aspect-[2.3]"
+                src={slide.src}
+                alt={loopCopy ? '' : slide.alt[locale]}
+                layout="constrained"
+                widths={[640, 1024, 1400]}
+                sizes="(min-width: 90rem) 1400px, 100vw"
+                loading="eager"
+                fetchpriority={index === 0 ? 'high' : 'low'}
+              />
+            </div>
+          );
+        })}
+      </div>
     </div>
     <div class="home-intro px-[0.35rem] pt-2">
       <h1 id="home-title" class="text-h1 text-balance text-[#60753e]">{copy.homeTitle}</h1>

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /cms-media/
+
+Sitemap: https://machupicchu.com.pe/sitemap-index.xml

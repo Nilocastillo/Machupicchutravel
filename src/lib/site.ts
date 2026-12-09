@@ -6,12 +6,19 @@ export const defaultLocale = 'en';
 export const locales = Object.keys(site.copy) as Locale[];
 export const localizedLocales = locales.filter((locale) => locale !== defaultLocale);
 
+// URL segment per locale; the default locale has no prefix.
+const localeSegments: Record<Locale, string> = { en: '', es: 'es', pt: 'pt-br' };
+export const localeSegment = (locale: Locale) => localeSegments[locale];
+
+// BCP 47 tags for <html lang>, hreflang and the sitemap.
+export const languageTags: Record<Locale, string> = { en: 'en', es: 'es', pt: 'pt-BR' };
+
 export function homePath(locale: Locale) {
-  return locale === defaultLocale ? '/' : `/${locale}/`;
+  return locale === defaultLocale ? '/' : `/${localeSegment(locale)}/`;
 }
 
 export function tourPath(locale: Locale, slug: string) {
-  return `${homePath(locale)}tours/${encodeURIComponent(slug)}/`;
+  return `${homePath(locale)}${encodeURIComponent(slug)}/`;
 }
 
 export interface TourCategory {

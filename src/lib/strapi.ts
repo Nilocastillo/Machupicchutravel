@@ -1,5 +1,5 @@
 import site from '../data/site.json';
-import { blogPath, defaultLocale, localizedLocales, locales, pagePath, tourPath, type Locale, type TourCategory } from './site';
+import { blogPath, defaultLocale, localeSegment, localizedLocales, locales, pagePath, tourPath, type Locale, type TourCategory } from './site';
 
 const strapiUrl = import.meta.env.STRAPI_URL || 'http://127.0.0.1:1337';
 const token = import.meta.env.STRAPI_READ_TOKEN;
@@ -213,8 +213,8 @@ function getPages(collection: PageCollection, locale: Locale) {
 
 export async function getLandingPages(locale: Locale) {
   const entries = await getPages('paginas', locale);
-  // The localized homepages already own /es/ and /pt/.
-  return entries.filter(({ slug }) => locale !== defaultLocale || !localizedLocales.some((language) => language === slug));
+  // The localized homepages already own /es/ and /pt-br/.
+  return entries.filter(({ slug }) => locale !== defaultLocale || !localizedLocales.some((language) => localeSegment(language) === slug));
 }
 
 function getTourInformation(locale: Locale) {
@@ -373,7 +373,7 @@ export async function defaultTourPaths() {
 
 export async function localizedTourPaths() {
   return (await detailRoutes(localizedLocales)).map((props) => ({
-    params: { locale: props.tour.locale, slug: props.tour.slug },
+    params: { locale: localeSegment(props.tour.locale), slug: props.tour.slug },
     props,
   }));
 }
@@ -393,10 +393,31 @@ export async function contentPaths(collection: PageCollection, localized = false
   }
 
   return all.filter(({ locale }) => targets.includes(locale)).map((page) => ({
-    params: localized ? { locale: page.locale, slug: page.slug } : { slug: page.slug },
+    params: localized ? { locale: localeSegment(page.locale), slug: page.slug } : { slug: page.slug },
     props: {
       page,
       alternatives: translations.get(page.documentId) ?? {},
     },
   }));
+}
+
+// Pages and tours share the /[locale]/[slug]/ namespace, so a slug may belong to only one of them.
+export async function slugPaths(localized = false) {
+  const [pages, tours] = await Promise.all([
+    contentPaths('paginas', localized),
+    localized ? localizedTourPaths() : defaultTourPaths(),
+  ]);
+  const routes = [
+    ...pages.map(({ params, props }) => ({ params, props: { kind: 'page' as const, ...props } })),
+    ...tours.map(({ params, props }) => ({ params, props: { kind: 'tour' as const, ...props } })),
+  ];
+  const seen = new Set<string>();
+
+  for (const { params } of routes) {
+    const path = `${'locale' in params ? `/${params.locale}` : ''}/${params.slug}/`;
+    if (seen.has(path)) throw new Error(`El slug ${path} está repetido entre una página y un tour de Strapi.`);
+    seen.add(path);
+  }
+
+  return routes;
 }

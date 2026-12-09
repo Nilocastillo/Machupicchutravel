@@ -1,6 +1,6 @@
 ---
 import site from '../data/site.json';
-import { externalLink, homePath, locales, type Locale } from '../lib/site';
+import { externalLink, homePath, languageTags, locales, type Locale } from '../lib/site';
 import Icon from './Icon.astro';
 import TourCategoryMenu from './TourCategoryMenu.astro';
 
@@ -71,8 +71,8 @@ const showLanguagePicker = languageOptions.some(({ language }) => language !== l
                       {href}
                       class="flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-small font-semibold hover:bg-mist
                         focus-visible:-outline-offset-2 aria-[current=page]:bg-mist"
-                      hreflang={language}
-                      lang={language}
+                      hreflang={languageTags[language]}
+                      lang={languageTags[language]}
                       aria-current={language === locale ? 'page' : undefined}
                     >
                       <img src={`/flags/${flags[language]}.png`} width="24" height="18" alt="" class="shrink-0 rounded-[0.15rem]" />

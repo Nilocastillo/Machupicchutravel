@@ -9,13 +9,14 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "build:workers": "STRAPI_REQUIRED=1 astro build",
+    "build:workers": "SITE_URL=https://machupicchu.com.pe STRAPI_REQUIRED=1 astro build",
     "preview": "astro preview",
     "preview:workers": "wrangler dev",
     "deploy": "bun run build:workers && wrangler deploy",
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/dm-sans": "^5.3.0",
     "astro": "^7.4.13"
   },

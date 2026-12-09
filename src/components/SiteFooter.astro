@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import site from '../data/site.json';
 import { externalLink, homePath, pagePath, type Locale } from '../lib/site';
+import { privacyPath } from '../lib/legal';
 import { getLandingPages } from '../lib/strapi';
 import Icon from './Icon.astro';
 import VideoLink from './VideoLink.astro';
@@ -14,6 +15,7 @@ interface Props {
 
 const { locale, showAwards = false } = Astro.props;
 const copy = site.copy[locale];
+const privacyHref = await privacyPath(locale);
 const landingPages = (await getLandingPages(locale))
   .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
   .slice(0, 7);
@@ -112,7 +114,7 @@ const year = new Date().getFullYear();
     <div class="footer-bottom border-t border-[#535b45] py-[0.9rem] text-small text-[#d7dbc9]">
       <div class="shell flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
         <small class="text-inherit">© {year} {site.brand}</small>
-        <a href={site.privacyUrl} {...externalLink} class="underline-offset-[0.22em] hover:text-white hover:underline">{copy.privacy}</a>
+        <a href={privacyHref} class="underline-offset-[0.22em] hover:text-white hover:underline">{copy.privacy}</a>
       </div>
     </div>
   </div>

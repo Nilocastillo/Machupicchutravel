@@ -2,8 +2,15 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "machupicchutravel",
   "compatibility_date": "2026-11-22",
+  // www is attached so it resolves; a zone Redirect Rule sends it to the apex with a 301 before the Worker runs.
+  "routes": [
+    { "pattern": "machupicchu.com.pe", "custom_domain": true },
+    { "pattern": "www.machupicchu.com.pe", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
-    "html_handling": "force-trailing-slash"
+    "html_handling": "force-trailing-slash",
+    // Serves dist/404.html with a 404 status for unknown paths.
+    "not_found_handling": "404-page"
   }
 }

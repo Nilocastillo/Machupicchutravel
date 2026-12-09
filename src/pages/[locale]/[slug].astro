@@ -1,7 +1,10 @@
 ---
 import PageDetail from '../../components/PageDetail.astro';
-import { contentPaths } from '../../lib/strapi';
+import TourDetail from '../../components/TourDetail.astro';
+import { slugPaths } from '../../lib/strapi';
 
-export const getStaticPaths = () => contentPaths('paginas', true);
+export const getStaticPaths = () => slugPaths(true);
+
+const route = Astro.props;
 ---
-<PageDetail {...Astro.props} />
+{route.kind === 'tour' ? <TourDetail {...route} /> : <PageDetail {...route} />}
