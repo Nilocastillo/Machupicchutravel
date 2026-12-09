@@ -2,11 +2,14 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "machupicchutravel",
   "compatibility_date": "2026-11-22",
+  // Testing on workers.dev until the domain cutover. To go live, delete the apex/www A, AAAA and CNAME
+  // records in Cloudflare DNS and restore these routes.
   // www is attached so it resolves; a zone Redirect Rule sends it to the apex with a 301 before the Worker runs.
-  "routes": [
-    { "pattern": "machupicchu.com.pe", "custom_domain": true },
-    { "pattern": "www.machupicchu.com.pe", "custom_domain": true }
-  ],
+  // "routes": [
+  //   { "pattern": "machupicchu.com.pe", "custom_domain": true },
+  //   { "pattern": "www.machupicchu.com.pe", "custom_domain": true }
+  // ],
+  "workers_dev": true,
   "assets": {
     "directory": "./dist",
     "html_handling": "force-trailing-slash",
