@@ -1,6 +1,12 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "compilerOptions": { "types": ["node"] },
+  "compilerOptions": {
+    "types": ["node"],
+    // "@/…" points to src/. Paths resolve relative to this file, so no baseUrl (deprecated in TypeScript 6).
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"]
 }

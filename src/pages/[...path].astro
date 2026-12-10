@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
-import SiteLayout from '../layouts/SiteLayout.astro';
-import { legalPaths } from '../lib/legal';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { legalPaths } from '@/lib/legal';
 
 // Static legal pages from src/content/legal. Their slugs must not clash with Strapi pages or tours.
 export const getStaticPaths = legalPaths;

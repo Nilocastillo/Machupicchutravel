@@ -1,6 +1,6 @@
 ---
-import PageDetail from '../../../components/PageDetail.astro';
-import { contentPaths } from '../../../lib/strapi';
+import PageDetail from '@/components/PageDetail.astro';
+import { contentPaths } from '@/lib/strapi';
 
 export const getStaticPaths = () => contentPaths('blogs', true);
 ---

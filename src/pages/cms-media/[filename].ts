@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { localUploadPaths } from '../../lib/strapi';
+import { localUploadPaths } from '@/lib/strapi';
 
 export const getStaticPaths = localUploadPaths;
 

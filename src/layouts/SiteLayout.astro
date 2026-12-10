@@ -1,11 +1,11 @@
 ---
 import { Font } from 'astro:assets';
-import '../styles/global.css';
-import site from '../data/site.json';
-import { languageTags, type Locale } from '../lib/site';
-import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
+import '@/styles/global.css';
+import site from '@/data/site.json';
+import { languageTags, type Locale } from '@/lib/site';
+import FloatingWhatsApp from '@/components/FloatingWhatsApp.astro';
+import SiteHeader from '@/components/SiteHeader.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
 
 interface Props {
   locale: Locale;

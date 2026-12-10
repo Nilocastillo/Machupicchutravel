@@ -1,4 +1,4 @@
-import site from '../data/site.json';
+import site from '@/data/site.json';
 
 const entities: Record<string, string> = {
   amp: '&',

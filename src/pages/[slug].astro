@@ -1,7 +1,7 @@
 ---
-import PageDetail from '../components/PageDetail.astro';
-import TourDetail from '../components/TourDetail.astro';
-import { slugPaths } from '../lib/strapi';
+import PageDetail from '@/components/PageDetail.astro';
+import TourDetail from '@/components/TourDetail.astro';
+import { slugPaths } from '@/lib/strapi';
 
 export const getStaticPaths = () => slugPaths();
 

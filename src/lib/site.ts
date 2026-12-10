@@ -1,5 +1,5 @@
 import type { ImageMetadata } from 'astro';
-import site from '../data/site.json';
+import site from '@/data/site.json';
 
 export type Locale = keyof typeof site.copy;
 export const defaultLocale = 'en';
@@ -34,13 +34,17 @@ export function blogPath(locale: Locale, slug: string) {
   return `${homePath(locale)}blog/${encodeURIComponent(slug)}/`;
 }
 
-const photos = import.meta.glob<ImageMetadata>('../assets/travel/*.webp', {
+/** Re-keys an import.meta.glob result by file name, so lookups do not depend on how the glob path is written. */
+export const byFileName = <T>(files: Record<string, T>) =>
+  Object.fromEntries(Object.entries(files).map(([path, file]) => [path.slice(path.lastIndexOf('/') + 1), file])) as Record<string, T>;
+
+const photos = byFileName(import.meta.glob<ImageMetadata>('@/assets/travel/*.webp', {
   eager: true,
   import: 'default',
-});
+}));
 
 export function travelImage(name: string) {
-  return photos[`../assets/travel/${name}.webp`];
+  return photos[`${name}.webp`];
 }
 
 export const featured = new Map(site.featuredTours.map((tour) => [tour.documentId, tour]));

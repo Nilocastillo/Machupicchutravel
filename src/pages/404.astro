@@ -1,7 +1,7 @@
 ---
-import site from '../data/site.json';
-import SiteLayout from '../layouts/SiteLayout.astro';
-import { defaultLocale, homePath, languageTags, locales, type Locale } from '../lib/site';
+import site from '@/data/site.json';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { defaultLocale, homePath, languageTags, locales, type Locale } from '@/lib/site';
 
 // One static page serves every missing URL, so it speaks all site languages.
 const messages: Record<Locale, { title: string; body: string; cta: string }> = {

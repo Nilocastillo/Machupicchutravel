@@ -1,4 +1,4 @@
-import site from '../data/site.json';
+import site from '@/data/site.json';
 import { blogPath, defaultLocale, localeSegment, localizedLocales, locales, pagePath, tourPath, type Locale, type TourCategory } from './site';
 
 const strapiUrl = import.meta.env.STRAPI_URL || 'http://127.0.0.1:1337';

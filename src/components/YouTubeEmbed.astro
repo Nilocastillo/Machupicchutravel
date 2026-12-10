@@ -1,9 +1,9 @@
 ---
 // Lightweight YouTube facade: only the thumbnail loads with the page. The YouTube player (and its
 // JavaScript) is created in place when the visitor presses play. Without JavaScript it links to YouTube.
-import site from '../data/site.json';
-import { defaultLocale, externalLink, localeSegment, locales, youtubeVideo } from '../lib/site';
-import embedScript from '../scripts/youtube-embed.js?url&no-inline';
+import site from '@/data/site.json';
+import { defaultLocale, externalLink, localeSegment, locales, youtubeVideo } from '@/lib/site';
+import embedScript from '@/scripts/youtube-embed.js?url&no-inline';
 import Icon from './Icon.astro';
 
 interface Props { id: string; title: string }

@@ -1,6 +1,6 @@
 ---
-import HomePage from '../../components/HomePage.astro';
-import { localeSegment, localizedLocales, type Locale } from '../../lib/site';
+import HomePage from '@/components/HomePage.astro';
+import { localeSegment, localizedLocales, type Locale } from '@/lib/site';
 
 export function getStaticPaths() {
   return localizedLocales.map((locale) => ({ params: { locale: localeSegment(locale) }, props: { locale } }));
