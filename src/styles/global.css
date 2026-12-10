@@ -14,7 +14,7 @@
   --color-whatsapp-hover: #1fc25c;
   --color-youtube: #ff0033;
   --color-youtube-hover: #d6002b;
-  --font-sans: "DM Sans Variable", sans-serif;
+  --font-sans: var(--font-dm-sans);
   --font-mono: var(--font-sans);
 
   /* One type scale for the whole site: text-h1 … text-h6 and text-body. */

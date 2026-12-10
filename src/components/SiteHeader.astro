@@ -18,6 +18,13 @@ const languageOptions = locales.flatMap((language) => {
   return href ? [{ language, href }] : [];
 });
 const showLanguagePicker = languageOptions.some(({ language }) => language !== locale);
+// Phones have less room: only the main email and the second line (+51 977 …) sit beside the logo there.
+const mobilePhone = site.contact.phones[1] ?? site.contact.phones[0];
+const email = site.contact.emails[0];
+// The email may wrap on narrow phones: it breaks only after "@" or after the host name, never mid-word.
+const [emailUser, emailDomain] = email.split("@");
+const [emailHost, ...emailRest] = emailDomain.split(".");
+const emailTld = emailRest.join(".");
 ---
 <header class="relative">
   <div class="contact-band bg-forest text-paper">
@@ -25,9 +32,15 @@ const showLanguagePicker = languageOptions.some(({ language }) => language !== l
       min-[48rem]:min-h-22 min-[48rem]:grid-cols-[auto_minmax(0,1fr)_auto] min-[48rem]:gap-x-[clamp(1rem,2.4vi,2rem)]
       min-[78rem]:grid-cols-[1fr_auto_1fr]">
       <div class="flex min-w-0 items-center gap-2">
-        <a class="brand w-fit" href={home}>
-          <img class="h-auto w-[4.8rem] min-[48rem]:w-[6.2rem]" src="/logo-machupicchu-travel.webp" alt={site.brand} width="873" height="641" />
+        <a class="brand w-fit shrink-0" href={home}>
+          <img class="h-auto w-[3.6rem] min-[22.5rem]:w-[4.2rem] min-[48rem]:w-[6.2rem]" src="/logo-machupicchu-travel.webp" alt={site.brand} width="873" height="641" />
         </a>
+        <ul class="mobile-contacts mx-auto grid min-w-0 justify-items-center gap-y-1 text-center text-[0.6875rem] leading-tight font-semibold
+          min-[22.5rem]:text-caption min-[48rem]:hidden
+          [&_a]:flex [&_a]:min-h-6 [&_a]:items-center [&_a:hover]:underline" role="list">
+          <li><a href={`mailto:${email}`}><span class="min-w-0 [overflow-wrap:break-word]">{emailUser}@<wbr />{emailHost}.<wbr />{emailTld}</span></a></li>
+          <li><a href={`tel:${mobilePhone.number}`}><span class="min-[22.5rem]:whitespace-nowrap">{mobilePhone.label}</span></a></li>
+        </ul>
       </div>
       <div class="contacts hidden min-w-0 items-center gap-[clamp(1rem,2.7vi,2.5rem)] justify-self-center min-[48rem]:flex">
         <div class="reservations flex items-center gap-[0.8rem]">
@@ -45,22 +58,20 @@ const showLanguagePicker = languageOptions.some(({ language }) => language !== l
           <Icon name="mail" size={18} />{site.contact.emails[0]}
         </a>
       </div>
-      <div class="flex items-center gap-2 justify-self-end min-[48rem]:gap-3">
-        <a class="action action-whatsapp chat min-h-12 min-w-12 gap-2 rounded-full px-3 whitespace-nowrap
-          min-[48rem]:min-h-11 min-[54rem]:px-4" href={site.contact.whatsapp} aria-label={copy.chat} {...externalLink}>
-          <Icon name="whatsapp" size={19} />
-          <span class="hidden min-[24rem]:inline">{copy.chat}</span>
-          <Icon name="external" class="chat-arrow hidden min-[60rem]:inline" size={15} />
+      <div class="flex items-center gap-1.5 justify-self-end min-[48rem]:gap-3">
+        <a class="action action-whatsapp chat size-10! min-h-10! rounded-full p-0! min-[48rem]:size-11!"
+          href={site.contact.whatsapp} aria-label={`WhatsApp · ${copy.chat}`} {...externalLink}>
+          <Icon name="whatsapp" size={21} />
         </a>
         {showLanguagePicker && (
           <details class="group relative" data-language-picker>
             <summary aria-label={`${copy.languageSelector} · ${copy.language}`}
-              class="flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-full border border-paper/30 px-2 text-caption leading-none font-bold
+              class="flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-full border border-paper/30 px-2 text-caption leading-none font-bold
                 min-[48rem]:min-h-11 min-[48rem]:min-w-11
                 hover:bg-paper/10 group-open:bg-paper/10 focus-visible:outline-paper [&::-webkit-details-marker]:hidden">
               <img src={`/flags/${flags[locale]}.png`} width="24" height="18" alt="" class="shrink-0 rounded-[0.15rem]" />
-              <span class="hidden min-[24rem]:inline">{locale.toUpperCase()}</span>
-              <Icon name="chevron" size={15} class="shrink-0 group-open:rotate-180" />
+              <span class="hidden min-[30rem]:inline">{locale.toUpperCase()}</span>
+              <Icon name="chevron" size={15} class="hidden shrink-0 group-open:rotate-180 min-[30rem]:block" />
             </summary>
             <nav aria-label={copy.languageSelector}
               class="absolute end-0 top-full z-20 mt-2 w-42 rounded-xl border border-line bg-paper p-1.5 text-ink shadow-[0_0.5rem_1.5rem_#232b1840]">
@@ -86,7 +97,7 @@ const showLanguagePicker = languageOptions.some(({ language }) => language !== l
         )}
         <button
           type="button"
-          class="group grid size-12 shrink-0 cursor-pointer place-items-center rounded-full border border-paper/30
+          class="group grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-paper/30
             hover:bg-paper/10 aria-expanded:bg-paper/15 focus-visible:outline-paper min-[48rem]:hidden [&[hidden]]:hidden"
           aria-label={copy.navigation}
           aria-expanded="false"

@@ -1,6 +1,5 @@
 ---
-import '@fontsource-variable/dm-sans';
-import dmSansLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
+import { Font } from 'astro:assets';
 import '../styles/global.css';
 import site from '../data/site.json';
 import { languageTags, type Locale } from '../lib/site';
@@ -28,8 +27,7 @@ const openGraphImage = socialImage && (Astro.site ? new URL(socialImage, Astro.s
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="preload" href={dmSansLatin} as="font" type="font/woff2" crossorigin />
-    <link rel="preconnect" href="https://i.ytimg.com" />
+    <Font cssVariable="--font-dm-sans" preload={[{ subset: 'latin' }]} />
     <noscript><style>[data-nav=pending]{display:block!important}[data-mobile-nav-toggle]{display:none!important}</style></noscript>
     <link rel="icon" type="image/webp" href="/logo-machupicchu-travel.webp" />
     <title>{title}</title>
