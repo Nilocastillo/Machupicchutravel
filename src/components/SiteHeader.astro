@@ -12,7 +12,7 @@ interface Props {
 const { locale, alternatives } = Astro.props;
 const copy = site.copy[locale];
 const home = homePath(locale);
-const flags: Record<Locale, string> = { en: 'us', es: 'pe', pt: 'br' };
+const flags: Record<Locale, string> = { en: 'us', es: 'es', pt: 'br' };
 const languageOptions = locales.flatMap((language) => {
   const href = alternatives[language];
   return href ? [{ language, href }] : [];
