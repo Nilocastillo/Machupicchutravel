@@ -7,15 +7,15 @@
 // IFrame API is warmed up on hover/touch/focus and `playVideo()` is called as soon as the
 // player is ready, which starts playback with a single press everywhere.
 
+export {};
+
 const API_SRC = 'https://www.youtube.com/iframe_api';
 
-/** @type {Promise<any> | undefined} */
-let apiPromise;
-
+// Shared through `window` so pages with both kinds of video load the API only once.
 /** Loads the YouTube IFrame API once and resolves with the global `YT` object. */
 function loadApi() {
-  apiPromise ??= new Promise((resolve, reject) => {
-    const w = /** @type {any} */ (window);
+  const w = /** @type {any} */ (window);
+  w.__youtubeApiPromise ??= new Promise((resolve, reject) => {
     if (w.YT?.Player) return resolve(w.YT);
     const previous = w.onYouTubeIframeAPIReady;
     w.onYouTubeIframeAPIReady = () => {
@@ -26,12 +26,12 @@ function loadApi() {
     script.src = API_SRC;
     script.async = true;
     script.onerror = () => {
-      apiPromise = undefined;
+      w.__youtubeApiPromise = undefined;
       reject(new Error('YouTube IFrame API failed to load'));
     };
     document.head.append(script);
   });
-  return apiPromise;
+  return w.__youtubeApiPromise;
 }
 
 /**
