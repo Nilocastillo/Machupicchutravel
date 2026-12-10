@@ -1,7 +1,7 @@
 // @ts-check
-// Opens the recommendation videos in a dialog player. The iframe is created synchronously inside
-// the click handler, like youtube-embed.js, so Safari still treats the playback as started by the
-// visitor and `autoplay=1` works with a single press.
+// Opens the recommendation videos in a dialog player. The iframe is created inside the click
+// handler with `autoplay=1`: Chrome starts it right away, but Safari does not pass the click to the
+// cross-origin player and still shows YouTube's play button.
 for (const aside of document.querySelectorAll('[data-recommendation-videos]')) {
   const dialog = aside.querySelector('dialog');
   const frame = aside.querySelector('[data-player-frame]');

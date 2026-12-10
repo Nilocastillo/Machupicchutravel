@@ -1,30 +1,15 @@
 ---
-// Lightweight YouTube facade: only the thumbnail loads with the page. The YouTube player (and its
-// JavaScript) is created in place when the visitor presses play. Without JavaScript it links to YouTube.
-import site from '@/data/site.json';
-import { defaultLocale, externalLink, localeSegment, locales, youtubeVideo } from '@/lib/site';
-import embedScript from '@/scripts/youtube-embed.js?url&no-inline';
-import Icon from './Icon.astro';
-
+// YouTube player rendered directly as a lazy iframe. The visitor presses YouTube's own play button,
+// so playback starts with sound on the first press in every browser, Safari included (a facade that
+// creates the iframe after the click needs a second press there). `loading="lazy"` keeps the player
+// and its JavaScript from loading until the video is near the viewport.
 interface Props { id: string; title: string }
 const { id, title } = Astro.props;
 
-const segment = Astro.url.pathname.split('/')[1];
-const locale = locales.find((item) => item !== defaultLocale && localeSegment(item) === segment) ?? defaultLocale;
-const copy = site.copy[locale];
-const thumbnail = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
-const playStyle = 'absolute inset-0 m-auto grid h-[clamp(2.6rem,2.4rem+0.9vi,3.4rem)] w-[clamp(3.6rem,3.3rem+1.3vi,4.8rem)] place-items-center rounded-[0.8rem] bg-youtube text-white';
+const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?playsinline=1&rel=0`;
 ---
-<div class="group/yt relative aspect-video min-h-[200px] w-full overflow-hidden rounded-lg bg-black">
-  <a href={youtubeVideo(id)} {...externalLink} class="group/ytlink block size-full" aria-label={`${copy.watchVideo} · ${title}`}>
-    <img src={thumbnail} alt="" width="480" height="360" loading="lazy" decoding="async" class="size-full object-cover" />
-    <span class:list={[playStyle, 'pointer-events-none group-hover/ytlink:bg-youtube-hover group-data-[player-ready]/yt:hidden']}>
-      <Icon name="play" size={30} />
-    </span>
-  </a>
-  <button type="button" hidden data-youtube-id={id} data-youtube-title={title} aria-label={`${copy.playVideo} · ${title}`}
-    class:list={[playStyle, 'cursor-pointer hover:bg-youtube-hover']}>
-    <Icon name="play" size={30} />
-  </button>
+<div class="relative aspect-video min-h-[200px] w-full overflow-hidden rounded-lg bg-black">
+  <iframe {src} {title} loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"
+    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+    class="absolute inset-0 size-full border-0"></iframe>
 </div>
-<script is:inline type="module" data-cfasync="false" src={embedScript}></script>
