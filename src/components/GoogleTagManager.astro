@@ -1,0 +1,37 @@
+---
+/**
+ * Google Tag Manager, deferred so it never competes with the first render.
+ * The dataLayer starts in the head, so events pushed early are kept; gtm.js
+ * loads on the first interaction or once the page is idle after load.
+ */
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const enabled = import.meta.env.PROD;
+---
+{enabled && (
+  <script is:inline define:vars={{ id }}>
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+
+    let loaded = false;
+    const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+    const load = () => {
+      if (loaded) return;
+      loaded = true;
+      events.forEach((name) => removeEventListener(name, load));
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
+      document.head.append(script);
+    };
+
+    events.forEach((name) => addEventListener(name, load, { once: true, passive: true }));
+    addEventListener('load', () => {
+      const idle = window.requestIdleCallback || ((callback) => setTimeout(callback, 1));
+      setTimeout(() => idle(load, { timeout: 2000 }), 1500);
+    }, { once: true });
+  </script>
+)}

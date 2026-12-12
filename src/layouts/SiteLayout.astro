@@ -6,6 +6,7 @@ import { languageTags, type Locale } from '@/lib/site';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp.astro';
 import SiteHeader from '@/components/SiteHeader.astro';
 import SiteFooter from '@/components/SiteFooter.astro';
+import GoogleTagManager from '@/components/GoogleTagManager.astro';
 
 interface Props {
   locale: Locale;
@@ -27,9 +28,12 @@ const openGraphImage = socialImage && (Astro.site ? new URL(socialImage, Astro.s
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <GoogleTagManager id="GTM-PK6MBJ9N" />
     <Font cssVariable="--font-dm-sans" preload={[{ subset: 'latin' }]} />
     <noscript><style>[data-nav=pending]{display:block!important}[data-mobile-nav-toggle]{display:none!important}</style></noscript>
-    <link rel="icon" type="image/webp" href="/logo-machupicchu-travel.webp" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/icon-512.png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}

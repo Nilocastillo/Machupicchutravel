@@ -59,9 +59,10 @@ const emailTld = emailRest.join(".");
         </a>
       </div>
       <div class="flex items-center gap-1.5 justify-self-end min-[48rem]:gap-3">
-        <a class="action action-whatsapp chat size-10! min-h-10! rounded-full p-0! min-[48rem]:size-11!"
+        <a class="action action-whatsapp chat relative size-10! min-h-10! rounded-full p-0! min-[48rem]:size-11!"
           href={site.contact.whatsapp} aria-label={`WhatsApp · ${copy.chat}`} {...externalLink}>
           <Icon name="whatsapp" size={21} />
+          <span class="fab fa-whatsapp" aria-hidden="true"></span>
         </a>
         {showLanguagePicker && (
           <details class="group relative" data-language-picker>

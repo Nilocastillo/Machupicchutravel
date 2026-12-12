@@ -104,6 +104,14 @@
   @apply bg-whatsapp text-black hover:bg-whatsapp-hover;
 }
 
+/* Invisible click target whose class must stay exactly "fab fa-whatsapp":
+   the GTM trigger for click_whatsapp matches Click Classes by equality. */
+.fab.fa-whatsapp {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
 @utility text-link {
   @apply inline-flex min-h-11 items-center gap-[0.45rem] font-bold underline-offset-[0.25em] hover:underline;
 }
